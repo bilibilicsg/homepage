@@ -128,7 +128,7 @@
           </div>
         </div>
       </div>
-      <p class="netease-note">♪ 左栏已启用网易云播放器，这里不再播放本地歌单。</p>
+      <p class="netease-note" id="neteaseNote">♪ 网易云模式</p>
       <div class="music-panel glass">
         <div class="music-cover" id="bigCover">♪</div>
         <div class="music-meta">
@@ -141,6 +141,10 @@
           <button id="bigPlay" class="round-btn primary" title="播放/暂停">▶</button>
           <button id="bigNext" class="round-btn" title="下一首">⏭</button>
         </div>
+      </div>
+      <div class="lyrics-box glass" id="lyricsBox" hidden>
+        <div class="lyrics-head"><span>歌词</span><span id="lyricsSource"></span></div>
+        <div class="lyrics-list" id="lyricsList"></div>
       </div>
       <div class="track-list" id="trackList"></div>
     </section>
@@ -212,6 +216,7 @@
           <input id="addMusicUrl" type="url" placeholder="音频 URL">
         </div>
         <button class="ghost-btn" id="addMusicBtn">＋ 添加歌曲</button>
+        <label class="check-row"><input type="checkbox" id="setAutoplay"> 进站自动播放（浏览器可能要求先点一下页面）</label>
       </div>
 
       <div class="form-section">
@@ -228,7 +233,7 @@
             <input id="setNeteaseId" type="text" placeholder="如 1824045033 或 music.163.com/playlist?id=…">
           </label>
         </div>
-        <p class="hint">使用网易云官方外链播放器，填分享链接里的数字 ID 即可；VIP 或版权受限的歌曲可能无法播放。</p>
+        <p class="hint">填网易云分享链接里的数字 ID 即可。播放器会读取歌曲信息和歌词；VIP 或版权受限的歌曲可能无法播放。</p>
       </div>
 
       <div class="form-section">

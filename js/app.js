@@ -25,6 +25,13 @@
     search: '',
     editMode: false,
     currentTrack: 0,
+    neteaseKey: '',
+    netease: { loading: false, error: '', list: [], key: '' },
+    lyrics: [],
+    lyricTrack: '',
+    lyricIndex: -1,
+    autoplayDone: false,
+    autoplayArmed: false,
     avatarData: null,
     bgData: null,
     iconData: null,
@@ -46,7 +53,8 @@
     'pagePost', 'postDetail', 'footerSocial', 'footerText',
     'miniPlayer', 'miniCover', 'miniTitle', 'miniArtist', 'miniBar', 'miniFill',
     'miniPrev', 'miniPlay', 'miniNext', 'miniProgress', 'audio',
-    'sideMusic', 'neteaseBox', 'neteaseFrame',
+    'sideMusic', 'neteaseBox', 'neteaseFrame', 'neteaseNote',
+    'lyricsBox', 'lyricsList', 'lyricsSource', 'setAutoplay',
     'settingsModal', 'setName', 'setBio', 'setAvatarFile', 'setAvatarPreview',
     'setBgType', 'setBgImageFile', 'setBgGradient', 'setBgColor', 'setBgOverlay',
     'setBgOverlayVal', 'setAccent', 'setTheme', 'setMusicList',
@@ -342,31 +350,226 @@
     return !!neteaseConfig();
   }
 
+  function neteaseApi(type, id) {
+    return 'https://api.injahow.cn/meting/?server=netease&type=' + type + '&id=' + encodeURIComponent(id);
+  }
+
+  function neteaseOpenUrl(conf) {
+    if (!conf) return 'https://music.163.com/';
+    return 'https://music.163.com/' + (conf.type === 'playlist' ? 'playlist' : 'song') + '?id=' + conf.id;
+  }
+
+  function wantsAutoplay() {
+    var music = (Store.site && Store.site.music) || {};
+    return music.autoplay !== false;
+  }
+
+  function armAutoplay() {
+    if (State.autoplayArmed) return;
+    State.autoplayArmed = true;
+    var start = function () {
+      document.removeEventListener('pointerdown', start, true);
+      document.removeEventListener('keydown', start, true);
+      if (audio && audio.paused && getPlaylist().length) {
+        State.autoplayDone = true;
+        playAudio();
+      }
+    };
+    document.addEventListener('pointerdown', start, true);
+    document.addEventListener('keydown', start, true);
+  }
+
+  function attemptAutoplay() {
+    if (State.autoplayDone || !wantsAutoplay()) return;
+    if (!getPlaylist().length) return;
+    State.autoplayDone = true;
+    var result = playAudio();
+    if (result && typeof result.catch === 'function') {
+      result.catch(function (err) {
+        if (err && err.name === 'NotAllowedError') armAutoplay();
+      });
+    }
+  }
+
+  function parseLrc(text) {
+    var out = [];
+    var stamp = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g;
+    String(text || '').split(/\r?\n/).forEach(function (line) {
+      var times = [];
+      var body = line.replace(stamp, function (_, mm, ss, frac) {
+        var extra = frac ? Number('0.' + frac) : 0;
+        times.push(parseInt(mm, 10) * 60 + parseInt(ss, 10) + extra);
+        return '';
+      });
+      var content = body.trim();
+      if (!times.length || !content) return;
+      times.forEach(function (time) {
+        out.push({ time: time, text: content });
+      });
+    });
+    out.sort(function (a, b) { return a.time - b.time; });
+    return out;
+  }
+
+  function renderLyrics(lines) {
+    State.lyrics = lines || [];
+    State.lyricIndex = -1;
+    if (els.lyricsList) {
+      els.lyricsList.innerHTML = '';
+      State.lyrics.forEach(function (line) {
+        var div = document.createElement('div');
+        div.className = 'lyric-line';
+        div.textContent = line.text;
+        els.lyricsList.appendChild(div);
+      });
+    }
+    if (els.lyricsBox) els.lyricsBox.hidden = !State.lyrics.length;
+    if (els.lyricsSource) els.lyricsSource.textContent = '';
+  }
+
+  function loadLyrics(track) {
+    var url = track && track.lrc ? String(track.lrc) : '';
+    var key = (track && (track.src || track.title)) || '';
+    if (!url) {
+      State.lyricTrack = '';
+      renderLyrics([]);
+      return;
+    }
+    if (State.lyricTrack === key) return;
+    State.lyricTrack = key;
+    State.lyrics = [];
+    State.lyricIndex = -1;
+    if (els.lyricsBox) els.lyricsBox.hidden = false;
+    if (els.lyricsList) els.lyricsList.innerHTML = '<div class="lyric-line">正在加载歌词…</div>';
+    if (els.lyricsSource) els.lyricsSource.textContent = track.title || '';
+    fetch(url, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        if (State.lyricTrack !== key) return;
+        var lines = parseLrc(text);
+        renderLyrics(lines);
+        if (els.lyricsSource) els.lyricsSource.textContent = track.title || '';
+        refreshNeteaseNote();
+        syncLyrics();
+      })
+      .catch(function () {
+        if (State.lyricTrack !== key) return;
+        renderLyrics([]);
+        if (els.lyricsBox) els.lyricsBox.hidden = true;
+      });
+  }
+
+  function syncLyrics() {
+    if (!State.lyrics.length || !els.lyricsList || !audio) return;
+    var now = audio.currentTime || 0;
+    var index = -1;
+    for (var i = 0; i < State.lyrics.length; i += 1) {
+      if (State.lyrics[i].time <= now) index = i;
+      else break;
+    }
+    if (index === State.lyricIndex) return;
+    State.lyricIndex = index;
+    var lines = els.lyricsList.querySelectorAll('.lyric-line');
+    Array.prototype.forEach.call(lines, function (line, i) {
+      line.classList.toggle('active', i === index);
+    });
+    var active = lines[index];
+    if (active) {
+      var target = active.offsetTop - els.lyricsList.clientHeight / 2 + active.offsetHeight / 2;
+      els.lyricsList.scrollTop = Math.max(0, target);
+    }
+  }
+
+  async function loadNetease(force) {
+    var conf = neteaseConfig();
+    var key = conf ? conf.type + ':' + conf.id : '';
+    if (!force && State.neteaseKey === key) return;
+    State.neteaseKey = key;
+    if (!conf) {
+      State.netease = { loading: false, error: '', list: [], key: '' };
+      renderMusic();
+      updatePlayerUI();
+      return;
+    }
+    State.netease = { loading: true, error: '', list: [], key: key };
+    if (audio && !audio.paused) audio.pause();
+    renderMusic();
+    updatePlayerUI();
+    refreshNeteaseNote();
+    try {
+      var res = await fetch(neteaseApi(conf.type === 'song' ? 'song' : 'playlist', conf.id), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      var items = (Array.isArray(data) ? data : [data]).filter(function (item) {
+        return item && item.url;
+      }).slice(0, 200);
+      if (!items.length) throw new Error('没有可播放的歌曲');
+      if (State.neteaseKey !== key) return;
+      State.netease.list = items.map(function (item) {
+        return {
+          title: item.name || '未命名',
+          artist: item.artist || '未知歌手',
+          cover: item.pic || '',
+          src: item.url,
+          lrc: item.lrc || '',
+          netease: true
+        };
+      });
+      State.netease.loading = false;
+      if (State.currentTrack >= State.netease.list.length) State.currentTrack = 0;
+      renderMusic();
+      updatePlayerUI();
+      refreshNeteaseNote();
+      attemptAutoplay();
+    } catch (err) {
+      if (State.neteaseKey !== key) return;
+      State.netease.loading = false;
+      State.netease.error = (err && err.message) || '加载失败';
+      renderMusic();
+      updatePlayerUI();
+      refreshNeteaseNote();
+    }
+  }
+
+  function refreshNeteaseNote() {
+    if (!els.neteaseNote) return;
+    var conf = neteaseConfig();
+    els.neteaseNote.className = 'netease-note';
+    if (!conf) {
+      els.neteaseNote.textContent = '';
+      return;
+    }
+    if (State.netease.loading) {
+      els.neteaseNote.textContent = '♪ 正在载入网易云…';
+      return;
+    }
+    if (State.netease.error) {
+      els.neteaseNote.className = 'netease-note error';
+      els.neteaseNote.innerHTML = '网易云加载失败：' + escapeHtml(State.netease.error) +
+        ' · <a href="' + neteaseOpenUrl(conf) + '" target="_blank" rel="noopener">在网易云打开</a>';
+      return;
+    }
+    els.neteaseNote.innerHTML = '♪ 网易云模式 · 共 ' + State.netease.list.length + ' 首' +
+      (State.lyrics.length ? ' · 歌词 ' + State.lyrics.length + ' 行' : '') + ' · ' +
+      '<a href="' + neteaseOpenUrl(conf) + '" target="_blank" rel="noopener">在网易云打开</a>';
+  }
+
   function applyNetease() {
     var conf = neteaseConfig();
     var enabled = !!conf;
-
-    if (els.neteaseBox) els.neteaseBox.hidden = !enabled;
-    if (els.miniPlayer) els.miniPlayer.hidden = enabled;
     if (document.body) document.body.classList.toggle('netease-on', enabled);
-
-    if (els.neteaseFrame) {
-      if (!enabled) {
-        els.neteaseFrame.removeAttribute('src');
-        els.neteaseFrame.style.height = '';
-      } else {
-        var height = conf.type === 'playlist' ? 430 : 66;
-        var typeCode = conf.type === 'playlist' ? 0 : 2;
-        var src = 'https://music.163.com/outchain/player?type=' + typeCode +
-          '&id=' + encodeURIComponent(conf.id) + '&auto=0&height=' + height;
-        if (els.neteaseFrame.getAttribute('src') !== src) {
-          els.neteaseFrame.setAttribute('src', src);
-        }
-        els.neteaseFrame.style.height = height + 'px';
-      }
+    if (els.neteaseBox) els.neteaseBox.hidden = true;
+    if (els.miniPlayer) els.miniPlayer.hidden = false;
+    refreshNeteaseNote();
+    if (enabled) loadNetease();
+    else if (State.netease.list.length) {
+      State.netease.list = [];
+      renderMusic();
+      refreshNeteaseNote();
     }
-
-    if (enabled && audio && !audio.paused) audio.pause();
   }
 
   function applyVisuals() {
@@ -906,6 +1109,7 @@
    * ============================================================ */
 
   function getPlaylist() {
+    if (isNeteaseEnabled()) return State.netease.list;
     var music = (Store.site && Store.site.music) || {};
     return (music.playlist || []).filter(function (track) {
       return track && String(track.src || '').trim();
@@ -1018,6 +1222,7 @@
     }
     audio.loop = playlist.length <= 1;
     updatePlayerUI();
+    loadLyrics(track);
     if (autoplay) playAudio();
   }
 
@@ -1027,7 +1232,14 @@
     els.trackList.innerHTML = '';
 
     if (!playlist.length) {
-      els.trackList.appendChild(emptyState('歌单还是空的', '点右上角的设置，添加歌曲音源'));
+      if (isNeteaseEnabled()) {
+        els.trackList.appendChild(emptyState(
+          State.netease.loading ? '正在载入网易云…' : '网易云暂时没有可播放的歌',
+          State.netease.error || '稍等片刻，或到设置里换一个单曲 / 歌单 ID'
+        ));
+      } else {
+        els.trackList.appendChild(emptyState('歌单还是空的', '点右上角的设置，添加歌曲音源'));
+      }
       syncTrack(false);
       return;
     }
@@ -1071,10 +1283,6 @@
   }
 
   function playAudio() {
-    if (isNeteaseEnabled()) {
-      toast('已在左栏启用网易云播放器');
-      return;
-    }
     var playlist = getPlaylist();
     if (!playlist.length) {
       toast('还没有可播放的音乐，先去设置里添加音源');
@@ -1085,20 +1293,18 @@
     if (result && typeof result.catch === 'function') {
       result.catch(function (err) {
         if (err && err.name === 'NotAllowedError') {
-          toast('浏览器拦截了自动播放，请再点一次播放');
+          toast('浏览器拦截了自动播放，点一下页面即可开始');
+          armAutoplay();
         } else {
           toast('播放失败：' + ((err && err.message) || '音源不可用'));
         }
         updatePlayerUI();
       });
+      return result;
     }
   }
 
   function togglePlay() {
-    if (isNeteaseEnabled()) {
-      toast('已在左栏启用网易云播放器');
-      return;
-    }
     if (!getPlaylist().length) {
       toast('还没有可播放的音乐，先去设置里添加音源');
       return;
@@ -1108,10 +1314,6 @@
   }
 
   function playTrack(index) {
-    if (isNeteaseEnabled()) {
-      toast('已在左栏启用网易云播放器');
-      return;
-    }
     var playlist = getPlaylist();
     var next = Number(index);
     if (!isFinite(next) || next < 0 || next >= playlist.length) return;
@@ -1125,14 +1327,11 @@
     try { audio.load(); } catch (err) { /* ignore */ }
     audio.loop = playlist.length <= 1;
     updatePlayerUI();
+    loadLyrics(playlist[next]);
     playAudio();
   }
 
   function changeTrack(delta) {
-    if (isNeteaseEnabled()) {
-      toast('已在左栏启用网易云播放器');
-      return;
-    }
     var playlist = getPlaylist();
     if (!playlist.length) {
       toast('还没有可播放的音乐，先去设置里添加音源');
@@ -1146,6 +1345,7 @@
     try { audio.load(); } catch (err) { /* ignore */ }
     audio.loop = playlist.length <= 1;
     updatePlayerUI();
+    loadLyrics(playlist[next]);
     playAudio();
   }
 
@@ -1193,7 +1393,10 @@
     }
     audio.volume = clamp(saved, 0, 1);
 
-    audio.addEventListener('timeupdate', paintProgress);
+    audio.addEventListener('timeupdate', function () {
+      paintProgress();
+      syncLyrics();
+    });
     audio.addEventListener('durationchange', paintProgress);
     audio.addEventListener('play', updatePlayerUI);
     audio.addEventListener('pause', updatePlayerUI);
@@ -1644,6 +1847,7 @@
         : '';
     }
     if (els.setNeteaseId) els.setNeteaseId.value = netease.id == null ? '' : String(netease.id);
+    if (els.setAutoplay) els.setAutoplay.checked = music.autoplay !== false;
 
     renderMusicEditor();
 
@@ -1660,6 +1864,19 @@
       els.settingsSave.disabled = false;
       els.settingsSave.textContent = isOwner() ? '保存并同步' : '保存设置';
     }
+    // 记录打开设置时的初值：保存时只提交真正改过的字段，避免旧标签页用默认值覆盖线上
+    State.settingsInit = {
+      name: els.setName ? els.setName.value : '',
+      bio: els.setBio ? els.setBio.value : '',
+      avatar: (els.setAvatarPreview && els.setAvatarPreview.getAttribute('src')) || '',
+      bgType: els.setBgType ? els.setBgType.value : 'image',
+      bgImage: background.image || '',
+      bgGradient: els.setBgGradient ? els.setBgGradient.value : '',
+      bgColor: els.setBgColor ? els.setBgColor.value : '#ece9e4',
+      overlay: (els.setBgOverlay && parseFloat(els.setBgOverlay.value)) || 0.15,
+      theme: els.setTheme ? els.setTheme.value : 'light',
+      accent: els.setAccent ? els.setAccent.value : DEFAULT_ACCENT
+    };
     openModal(els.settingsModal);
   }
 
@@ -1747,6 +1964,17 @@
     els.setBgOverlayVal.textContent = String(isFinite(value) ? value : 0.15);
   }
 
+  async function fetchFreshJSON(path) {
+    try {
+      var res = await fetch(path + '?v=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return null;
+      var data = await res.json();
+      return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
   async function saveSettings() {
     var name = els.setName ? els.setName.value.trim() : '';
     if (!name) {
@@ -1755,8 +1983,10 @@
       return;
     }
 
+    var bio = els.setBio ? els.setBio.value.trim() : '';
     var overlayValue = els.setBgOverlay ? parseFloat(els.setBgOverlay.value) : 0.15;
     if (!isFinite(overlayValue)) overlayValue = 0.15;
+    overlayValue = clamp(overlayValue, 0, 1);
 
     var accent = els.setAccent ? els.setAccent.value : DEFAULT_ACCENT;
     var theme = els.setTheme ? els.setTheme.value : 'light';
@@ -1768,11 +1998,20 @@
       if (els.setNeteaseId) els.setNeteaseId.focus();
       return;
     }
+
     var existingBackground = (Store.site && Store.site.background) || {};
     var avatar = State.avatarData ||
       (els.setAvatarPreview && els.setAvatarPreview.getAttribute('src')) ||
       (Store.site.profile && Store.site.profile.avatar) || '';
     var backgroundImage = State.bgData || existingBackground.image || DEFAULT_BG_IMAGE;
+    var bgType = els.setBgType ? els.setBgType.value : 'image';
+    var bgGradient = els.setBgGradient ? els.setBgGradient.value.trim() : (existingBackground.gradient || '');
+    var bgColor = (els.setBgColor && els.setBgColor.value.trim()) || existingBackground.color || '#ece9e4';
+
+    var init = State.settingsInit || null;
+    function changed(key, value) {
+      return !init ? true : init[key] !== value;
+    }
 
     Store.setGitHub({
       token: els.setGhToken ? els.setGhToken.value.trim() : '',
@@ -1782,61 +2021,74 @@
     });
     var ghReady = Store.isGitHubReady();
 
-    Store.saveSite({
-      site: { title: name, accent: accent, theme: theme },
-      profile: {
-        name: name,
-        avatar: avatar,
-        bio: els.setBio ? els.setBio.value.trim() : ''
-      },
-      background: {
-        type: els.setBgType ? els.setBgType.value : 'image',
-        image: backgroundImage,
-        gradient: els.setBgGradient ? els.setBgGradient.value.trim() : existingBackground.gradient,
-        color: (els.setBgColor && els.setBgColor.value.trim()) || existingBackground.color || '#ece9e4',
-        overlay: clamp(overlayValue, 0, 1),
-        blur: Number(existingBackground.blur) || 0
-      },
-      music: Object.assign({}, (Store.site && Store.site.music) || {}, {
+    var saveBtn = els.settingsSave;
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = ghReady ? '同步中…' : '保存中…';
+    }
+
+    try {
+      // 以线上最新版本为基准，只覆盖本次真正改动的字段
+      var remote = (await fetchFreshJSON('content/site.json')) || JSON.parse(JSON.stringify(Store.site || {}));
+      var next = remote;
+      next.site = next.site || {};
+      next.profile = next.profile || {};
+      next.background = next.background || {};
+      next.music = next.music || {};
+
+      if (changed('name', name)) {
+        next.site.title = name;
+        next.profile.name = name;
+      }
+      if (changed('bio', bio)) next.profile.bio = bio;
+
+      var avatarChanged = !!State.avatarData || changed('avatar', avatar);
+      var bgChanged = !!State.bgData || changed('bgImage', backgroundImage);
+      if (avatarChanged) {
+        var nextAvatar = avatar;
+        if (/^data:image\//i.test(nextAvatar)) nextAvatar = await uploadImage(nextAvatar, 'avatar');
+        next.profile.avatar = nextAvatar;
+      }
+      if (bgChanged) {
+        var nextBg = backgroundImage;
+        if (/^data:image\//i.test(nextBg)) nextBg = await uploadImage(nextBg, 'background');
+        next.background.image = nextBg;
+      }
+      if (changed('bgType', bgType) || changed('bgGradient', bgGradient) ||
+          changed('bgColor', bgColor) || changed('overlay', overlayValue)) {
+        next.background.type = bgType;
+        next.background.gradient = bgGradient;
+        next.background.color = bgColor;
+        next.background.overlay = overlayValue;
+      }
+      if (changed('theme', theme)) next.site.theme = theme;
+      if (changed('accent', accent)) next.site.accent = accent;
+
+      // 音乐面板是本次显式编辑的内容，总是提交
+      next.music = Object.assign({}, next.music, {
+        autoplay: els.setAutoplay ? !!els.setAutoplay.checked : true,
         playlist: collectMusicDraft(),
         netease: {
           type: neteaseType,
           id: neteaseType ? neteaseId : ''
         }
-      })
-    });
-
-    applyVisuals();
-    updatePublishHint();
-
-    if (!ghReady) {
-      closeModal(els.settingsModal);
-      toast('设置已保存到本机。别人看不到本机修改；管理员登录后保存才会同步上线');
-      return;
-    }
-
-    var saveBtn = els.settingsSave;
-    if (saveBtn) {
-      saveBtn.disabled = true;
-      saveBtn.textContent = '同步中…';
-    }
-    toast('设置已保存，正在同步上线…');
-
-    try {
-      var nextAvatar = avatar;
-      var nextBg = backgroundImage;
-      if (/^data:image\//i.test(nextAvatar)) nextAvatar = await uploadImage(nextAvatar, 'avatar');
-      if (/^data:image\//i.test(nextBg)) nextBg = await uploadImage(nextBg, 'background');
-
-      Store.saveSite({
-        profile: { avatar: nextAvatar },
-        background: { image: nextBg }
       });
+
+      Store.site = next;
+      Store.saveSite({});
       State.avatarData = null;
       State.bgData = null;
       applyVisuals();
+      updatePublishHint();
 
-      var payload = JSON.parse(JSON.stringify(Store.site || {}));
+      if (!ghReady) {
+        closeModal(els.settingsModal);
+        toast('设置已保存到本机。别人看不到本机修改；管理员登录后保存才会同步上线');
+        return;
+      }
+
+      toast('设置已保存，正在同步上线…');
+      var payload = JSON.parse(JSON.stringify(next));
       var result = await Store.publish('content/site.json', payload, 'Update site settings via web');
       if (!result.ok) throw new Error(result.message);
 
@@ -1847,12 +2099,12 @@
     } finally {
       if (saveBtn) {
         saveBtn.disabled = false;
-        saveBtn.textContent = '保存并同步';
+        saveBtn.textContent = isOwner() ? '保存并同步' : '保存设置';
       }
     }
   }
 
-  function publishProject() {
+  async function publishProject() {
     if (State.busy) return;
     var title = els.pTitle ? els.pTitle.value.trim() : '';
     if (!title) {
@@ -1879,33 +2131,40 @@
 
     State.busy = true;
     if (els.publishProject) els.publishProject.disabled = true;
+    try {
+      // 先取线上最新列表再合并，避免用旧标签页的项目数组整份覆盖别人新增的项目
+      var remote = await fetchFreshJSON('content/projects.json');
+      if (Array.isArray(remote)) Store.projects = remote;
 
-    var localMessage;
-    var id = State.editingProjectId;
-    if (id) {
-      Store.updateProject(id, projectData);
-      localMessage = '已更新项目「' + title + '」';
-    } else {
-      projectData.id = '';
-      projectData.repo = '';
-      Store.addProject(projectData);
-      localMessage = '已发布项目「' + title + '」';
+      var localMessage;
+      var id = State.editingProjectId;
+      var updated = id ? Store.updateProject(id, projectData) : null;
+      if (updated) {
+        localMessage = '已更新项目「' + title + '」';
+      } else {
+        projectData.id = '';
+        projectData.repo = '';
+        Store.addProject(projectData);
+        localMessage = '已发布项目「' + title + '」';
+      }
+
+      var snapshot = JSON.parse(JSON.stringify(Store.projects || []));
+
+      resetProjectForm();
+      closeModal(els.uploadModal);
+      renderAll();
+      toast(localMessage);
+
+      syncToGitHub('content/projects.json', snapshot, localMessage);
+    } catch (err) {
+      toast('发布失败：' + ((err && err.message) || '未知错误'));
+    } finally {
+      if (els.publishProject) els.publishProject.disabled = false;
+      State.busy = false;
     }
-
-    var snapshot = JSON.parse(JSON.stringify(Store.projects || []));
-
-    resetProjectForm();
-    closeModal(els.uploadModal);
-    renderAll();
-    toast(localMessage);
-
-    if (els.publishProject) els.publishProject.disabled = false;
-    State.busy = false;
-
-    syncToGitHub('content/projects.json', snapshot, localMessage);
   }
 
-  function publishPost() {
+  async function publishPost() {
     if (State.busy) return;
     var title = els.qTitle ? els.qTitle.value.trim() : '';
     var body = els.qBody ? els.qBody.value : '';
@@ -1933,21 +2192,27 @@
 
     State.busy = true;
     if (els.publishPost) els.publishPost.disabled = true;
+    try {
+      var remote = await fetchFreshJSON('content/posts.json');
+      if (Array.isArray(remote)) Store.posts = remote;
 
-    Store.addPost(post);
-    var snapshot = JSON.parse(JSON.stringify(Store.posts || []));
-    var localMessage = '已发布杂谈「' + title + '」';
+      Store.addPost(post);
+      var snapshot = JSON.parse(JSON.stringify(Store.posts || []));
+      var localMessage = '已发布杂谈「' + title + '」';
 
-    resetPostForm();
-    closeModal(els.uploadModal);
-    renderAll();
-    if (State.route === 'post') window.location.hash = '#/talks';
-    toast(localMessage);
+      resetPostForm();
+      closeModal(els.uploadModal);
+      renderAll();
+      if (State.route === 'post') window.location.hash = '#/talks';
+      toast(localMessage);
 
-    if (els.publishPost) els.publishPost.disabled = false;
-    State.busy = false;
-
-    syncToGitHub('content/posts.json', snapshot, localMessage);
+      syncToGitHub('content/posts.json', snapshot, localMessage);
+    } catch (err) {
+      toast('发布失败：' + ((err && err.message) || '未知错误'));
+    } finally {
+      if (els.publishPost) els.publishPost.disabled = false;
+      State.busy = false;
+    }
   }
 
   function syncToGitHub(path, snapshot, localMessage) {
@@ -1967,7 +2232,7 @@
     });
   }
 
-  function removeEditingProject() {
+  async function removeEditingProject() {
     var id = State.editingProjectId;
     if (!id) return;
     var project = findProject(id);
@@ -1975,15 +2240,21 @@
     var ok = window.confirm('确定删除项目「' + (project.title || '') + '」吗？本机会立即删除。');
     if (!ok) return;
 
-    Store.removeProject(id);
-    var snapshot = JSON.parse(JSON.stringify(Store.projects || []));
-    var message = '已删除项目「' + (project.title || '') + '」';
+    try {
+      var remote = await fetchFreshJSON('content/projects.json');
+      if (Array.isArray(remote)) Store.projects = remote;
+      Store.removeProject(id);
+      var snapshot = JSON.parse(JSON.stringify(Store.projects || []));
+      var message = '已删除项目「' + (project.title || '') + '」';
 
-    resetProjectForm();
-    closeModal(els.uploadModal);
-    renderAll();
-    toast(message);
-    syncToGitHub('content/projects.json', snapshot, message);
+      resetProjectForm();
+      closeModal(els.uploadModal);
+      renderAll();
+      toast(message);
+      syncToGitHub('content/projects.json', snapshot, message);
+    } catch (err) {
+      toast('删除失败：' + ((err && err.message) || '未知错误'));
+    }
   }
 
   function testGitHub() {
@@ -2221,10 +2492,7 @@
     }
     route();
 
-    if (!isNeteaseEnabled() && Store.site && Store.site.music && Store.site.music.autoplay) {
-      // 浏览器通常拦截自动播放，失败时静默处理
-      playAudio();
-    }
+    if (!isNeteaseEnabled()) attemptAutoplay();
   }
 
   var App = {

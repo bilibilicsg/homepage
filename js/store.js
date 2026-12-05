@@ -369,13 +369,23 @@
       var storedPosts = readJSON(LS.posts);
       var storedSite = readJSON(LS.site);
 
-      Store.site = mergeSite(fetchedSite, storedSite);
-      Store.projects = Array.isArray(storedProjects)
-        ? normalizeList(storedProjects)
-        : normalizeList(results[1]);
-      Store.posts = Array.isArray(storedPosts)
-        ? normalizeList(storedPosts)
-        : normalizeList(results[2]);
+      // 线上内容是唯一事实来源：localStorage 只保留访客的浅色/深色与强调色偏好。
+      // 旧版曾让本地覆盖线上，导致过期标签页保存时把别人的修改整份覆盖掉。
+      Store.site = mergeSite(fetchedSite, null);
+      if (isPlainObject(storedSite)) {
+        if (storedSite.site && typeof storedSite.site.theme === 'string') {
+          Store.site.site.theme = storedSite.site.theme;
+        }
+        if (storedSite.site && /^#[0-9a-f]{6}$/i.test(storedSite.site.accent || '')) {
+          Store.site.site.accent = storedSite.site.accent;
+        }
+      }
+      Store.projects = Array.isArray(results[1])
+        ? normalizeList(results[1])
+        : (Array.isArray(storedProjects) ? normalizeList(storedProjects) : clone(DEFAULT_PROJECTS));
+      Store.posts = Array.isArray(results[2])
+        ? normalizeList(results[2])
+        : (Array.isArray(storedPosts) ? normalizeList(storedPosts) : clone(DEFAULT_POSTS));
       Store.gh = isPlainObject(readJSON(LS.gh)) ? readJSON(LS.gh) : {};
 
       // 兜底：fetch 失败且本地也没有覆盖数据时使用内置默认值

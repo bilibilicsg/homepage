@@ -9,8 +9,8 @@
   },
   "profile": {
     "name": "厨神根",
-    "avatar": "assets/avatar.png",
-    "bio": "写代码，也写漫画 App。",
+    "avatar": "assets/uploads/avatar-1796452690915.jpg",
+    "bio": "一个无聊的人",
     "socials": [
       {
         "label": "GitHub",
@@ -26,14 +26,14 @@
   },
   "background": {
     "type": "image",
-    "image": "assets/bg.svg",
+    "image": "assets/uploads/background-1796452695948.png",
     "gradient": "linear-gradient(135deg, #f6e7ea 0%, #ece9e4 45%, #e3e8f0 100%)",
     "color": "#ece9e4",
     "overlay": 0.15,
     "blur": 0
   },
   "music": {
-    "autoplay": false,
+    "autoplay": true,
     "volume": 0.6,
     "playlist": [
       {

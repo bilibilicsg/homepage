@@ -1075,16 +1075,7 @@
   transform: none;
 }
 
-/* 网易云模式：关掉本地播放器与本地歌单，显示说明 */
-body.netease-on #miniPlayer {
-  display: none !important;
-}
-
-body.netease-on #pageMusic .music-panel,
-body.netease-on #pageMusic .track-list {
-  display: none !important;
-}
-
+/* 网易云模式：沿用同一个播放器，只切换歌单来源 */
 .netease-note {
   display: none;
   margin: 0 2px 18px;
@@ -1099,6 +1090,80 @@ body.netease-on #pageMusic .track-list {
 
 body.netease-on .netease-note {
   display: block;
+}
+
+.netease-note.error {
+  color: var(--danger, #d33);
+  border-color: color-mix(in srgb, var(--danger, #d33) 30%, var(--glass-border));
+}
+
+.netease-note a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 歌词面板 */
+.lyrics-box {
+  margin-bottom: 18px;
+  padding: 16px 20px;
+}
+
+.lyrics-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.lyrics-head span:last-child {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lyrics-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+
+.lyric-line {
+  padding: 7px 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.lyric-line.active {
+  color: var(--accent);
+  font-weight: 700;
+  transform: translateX(4px);
+}
+
+/* 设置里的复选项 */
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.check-row input {
+  margin-top: 2px;
+  accent-color: var(--accent);
 }
 
 /* ---------------- 弹窗 ---------------- */
