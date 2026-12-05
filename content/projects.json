@@ -57,20 +57,6 @@
     ]
   },
   {
-    "id": "libretv",
-    "title": "LibreTV",
-    "tag": "影音",
-    "description": "轻量的在线影视聚合前端，Docker 一条命令就能跑起来。",
-    "url": "https://github.com/LibreSpark/LibreTV",
-    "repo": "https://github.com/LibreSpark/LibreTV",
-    "icon": "📺",
-    "highlights": [
-      "影视聚合",
-      "自托管",
-      "响应式"
-    ]
-  },
-  {
     "id": "moontv",
     "title": "MoonTV",
     "tag": "影音 · 占位",
