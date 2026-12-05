@@ -39,20 +39,6 @@
     ]
   },
   {
-    "id": "blog",
-    "title": "Blog 博客",
-    "tag": "网站 · 前端",
-    "description": "这个站点本身：纯静态 HTML/CSS/JS，数据存 JSON，GitHub Pages 自动部署。",
-    "url": "https://github.com/bilibilicsg/homepage",
-    "repo": "https://github.com/bilibilicsg/homepage",
-    "icon": "📝",
-    "highlights": [
-      "零构建依赖",
-      "hash 路由",
-      "站内发布"
-    ]
-  },
-  {
     "id": "imgbed",
     "title": "ImgBed",
     "tag": "工具 · 图床",
