@@ -1659,3 +1659,30 @@ html[data-theme="dark"] .track-row {
   color: var(--accent);
 }
 
+
+/* ============================================================
+ * 管理模式：访客看不到编辑入口
+ * ============================================================ */
+body:not(.owner) #settingsBtn,
+body:not(.owner) #uploadBtn,
+body:not(.owner) #editProjectsBtn,
+body:not(.owner) .project-edit,
+body:not(.owner) #newTalkBtn {
+  display: none !important;
+}
+body.owner #adminBtn {
+  display: none !important;
+}
+.modal-card.modal-sm {
+  max-width: 420px;
+}
+.owner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: #fff;
+  background: var(--accent, #ff3d7f);
+}

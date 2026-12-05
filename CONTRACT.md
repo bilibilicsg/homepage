@@ -21,7 +21,8 @@
 按钮：`#settingsBtn` `#uploadBtn` `#themeBtn` `#editProjectsBtn` `#githubMore` `#searchInput`
 播放器 ID：`#audio` `#miniPlayer` `#miniCover` `#miniTitle` `#miniArtist` `#miniPlay` `#miniPrev` `#miniNext` `#miniBar` `#miniProgress`，大播放器 `#bigCover` `#bigTitle` `#bigArtist` `#bigPlay` `#bigPrev` `#bigNext` `#bigBar`，进度条 `#miniFill` `#bigFill`
 弹窗：`#settingsModal` `#uploadModal`（`.modal` → 加 `.open` 显示），`#toast`
-设置表单 ID：`#setName` `#setBio` `#setAvatarFile` `#setAvatarPreview` `#setBgType` `#setBgImageFile` `#setBgGradient` `#setBgColor` `#setBgOverlay` `#setAccent` `#setTheme` `#setMusicList` `#addMusicTitle` `#addMusicArtist` `#addMusicUrl` `#addMusicBtn` `#setNeteaseType` `#setNeteaseId` `#setGhToken` `#setGhOwner` `#setGhRepo` `#setGhBranch` `#ghTestBtn` `#ghStatus` `#settingsSave` `#settingsClose` `#settingsReset`
+设置表单 ID：`#setName` `#setBio` `#setAvatarFile` `#setAvatarPreview` `#setBgType` `#setBgImageFile` `#setBgGradient` `#setBgColor` `#setBgOverlay` `#setAccent` `#setTheme` `#setMusicList` `#addMusicTitle` `#addMusicArtist` `#addMusicUrl` `#addMusicBtn` `#setNeteaseType` `#setNeteaseId` `#setGhToken` `#setGhOwner` `#setGhRepo` `#setGhBranch` `#ghTestBtn` `#ghStatus` `#ghLogout` `#settingsSave` `#settingsClose` `#settingsReset`
+- 管理员登录：`#adminBtn` `#loginModal` `#loginToken` `#loginStatus` `#loginSubmit`；`body.owner` 时才显示设置/上传/编辑入口。
 上传表单 ID：`#tabProject` `#tabPost` `#uploadProjectPane` `#uploadPostPane` `#pTitle` `#pTag` `#pDesc` `#pUrl` `#pIconFile` `#pHighlights` `#publishProject` `#qTitle` `#qDate` `#qTags` `#qSummary` `#qBody` `#publishPost` `#publishHint`
 
 ## 渲染出的 DOM 类名（CSS 依赖，必须一致）

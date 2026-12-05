@@ -537,6 +537,7 @@
           }
           return {
             ok: true,
+            canPush: data && data.permissions ? !!data.permissions.push : null,
             message: '连接成功：' + ((data && data.full_name) || (gh.owner + '/' + gh.repo)) + suffix
           };
         }
@@ -605,6 +606,65 @@
         return {
           ok: false,
           message: '提交失败：' + ((putErr && putErr.message) || ('HTTP ' + putRes.status))
+        };
+      } catch (err) {
+        return { ok: false, message: '网络错误：' + (err && err.message ? err.message : '未知错误') };
+      }
+    },
+
+    /**
+     * 发布一张图片（base64，不带 data: 前缀）到仓库。
+     * @param {string} path 例如 assets/uploads/avatar-123.jpg
+     * @param {string} base64 纯 base64
+     * @param {string} message commit message
+     */
+    publishBase64: async function publishBase64(path, base64, message) {
+      var gh = Store.getGitHub();
+      if (!gh.token || !gh.owner || !gh.repo) {
+        return { ok: false, message: '未配置 GitHub' };
+      }
+      var branch = gh.branch || 'main';
+      var cleanPath = String(path).replace(/^\/+/, '');
+      var url = GH_API + '/repos/' + encodeURIComponent(gh.owner) + '/' +
+        encodeURIComponent(gh.repo) + '/contents/' +
+        cleanPath.split('/').map(encodeURIComponent).join('/');
+
+      try {
+        var getRes = await fetch(url + '?ref=' + encodeURIComponent(branch), {
+          headers: ghHeaders(gh.token),
+          cache: 'no-store'
+        });
+        var sha = null;
+        if (getRes.status === 200) {
+          var meta = await safeJSON(getRes);
+          sha = meta && meta.sha;
+        } else if (getRes.status !== 404) {
+          var getErr = await safeJSON(getRes);
+          return {
+            ok: false,
+            message: '读取远端文件失败：' + ((getErr && getErr.message) || ('HTTP ' + getRes.status))
+          };
+        }
+
+        var body = {
+          message: message || ('Upload ' + cleanPath),
+          content: String(base64 || ''),
+          branch: branch
+        };
+        if (sha) body.sha = sha;
+
+        var putRes = await fetch(url, {
+          method: 'PUT',
+          headers: Object.assign(ghHeaders(gh.token), { 'Content-Type': 'application/json' }),
+          body: JSON.stringify(body)
+        });
+        if (putRes.ok) {
+          return { ok: true, message: '已上传（' + cleanPath + '）' };
+        }
+        var putErr = await safeJSON(putRes);
+        return {
+          ok: false,
+          message: '上传失败：' + ((putErr && putErr.message) || ('HTTP ' + putRes.status))
         };
       } catch (err) {
         return { ok: false, message: '网络错误：' + (err && err.message ? err.message : '未知错误') };

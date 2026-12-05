@@ -36,6 +36,9 @@
       <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">
         <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 4a8 8 0 1 0 8 8 6 6 0 0 1-8-8Z"/></svg>
       </button>
+      <button class="icon-btn" id="adminBtn" title="管理员登录" aria-label="管理员登录">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -236,7 +239,7 @@
           <input id="setGhRepo" type="text" placeholder="repo" value="homepage">
           <input id="setGhBranch" type="text" placeholder="branch" value="main">
         </div>
-        <div class="gh-test-row"><button class="ghost-btn" id="ghTestBtn">测试连接</button><span id="ghStatus" class="gh-status"></span></div>
+        <div class="gh-test-row"><button class="ghost-btn" id="ghTestBtn">测试连接</button><button class="ghost-btn danger" id="ghLogout">退出管理</button><span id="ghStatus" class="gh-status"></span></div>
         <p class="hint">Token 只需 Fine-grained token：目标仓库 Contents 读写权限。不会写进网页代码或仓库。</p>
       </div>
     </div>
@@ -245,6 +248,24 @@
       <div class="foot-right">
         <button class="ghost-btn" data-close="settingsModal">取消</button>
         <button class="primary-btn" id="settingsSave">保存设置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 管理员登录 -->
+<div class="modal" id="loginModal" aria-hidden="true">
+  <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="管理员登录">
+    <div class="modal-head"><h2>管理员登录</h2><button class="modal-close" data-close="loginModal">×</button></div>
+    <div class="modal-body">
+      <p class="hint">只有仓库拥有者才能修改并发布。粘贴 GitHub Personal Access Token（需该仓库 Contents 读写权限），它只保存在这台设备的浏览器里，不会写进网页或仓库。</p>
+      <label class="field"><span>GitHub Token</span><input id="loginToken" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off"></label>
+      <p class="gh-status" id="loginStatus"></p>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-right">
+        <button class="ghost-btn" data-close="loginModal">取消</button>
+        <button class="primary-btn" id="loginSubmit">启用管理</button>
       </div>
     </div>
   </div>

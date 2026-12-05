@@ -14,6 +14,8 @@
   'use strict';
 
   var MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2MB
+  var MAX_AVATAR_BYTES = 400 * 1024;     // 头像同步到仓库前压到 400KB 内
+  var MAX_BG_BYTES = 900 * 1024;         // 背景图压到 900KB 内
   var DEFAULT_ACCENT = '#ff3d7f';
   var DEFAULT_BG_IMAGE = 'assets/bg.svg';
 
@@ -35,7 +37,7 @@
   var audio = null;
 
   var IDS = [
-    'bg', 'brandAvatar', 'brandName', 'settingsBtn', 'uploadBtn', 'themeBtn',
+    'bg', 'brandAvatar', 'brandName', 'settingsBtn', 'uploadBtn', 'themeBtn', 'adminBtn',
     'profileAvatar', 'profileName', 'profileBio', 'socials', 'stats',
     'categories', 'tags', 'searchInput', 'pageProjects', 'projectCount',
     'editProjectsBtn', 'projectGrid', 'githubMore', 'pageTalks', 'talkCount',
@@ -51,7 +53,8 @@
     'addMusicTitle', 'addMusicArtist', 'addMusicUrl', 'addMusicBtn',
     'setNeteaseType', 'setNeteaseId',
     'setGhToken', 'setGhOwner', 'setGhRepo', 'setGhBranch',
-    'ghTestBtn', 'ghStatus', 'settingsSave', 'settingsClose', 'settingsReset',
+    'ghTestBtn', 'ghStatus', 'settingsSave', 'settingsClose', 'settingsReset', 'ghLogout',
+    'loginModal', 'loginToken', 'loginStatus', 'loginSubmit',
     'uploadModal', 'tabProject', 'tabPost', 'uploadProjectPane', 'uploadPostPane',
     'pTitle', 'pTag', 'pDesc', 'pUrl', 'pIconFile', 'pHighlights',
     'publishProject', 'qTitle', 'qDate', 'qTags', 'qSummary', 'qBody',
@@ -1504,6 +1507,108 @@
     openModal(els.uploadModal);
   }
 
+  /* ---------------- 管理模式 ---------------- */
+
+  function isOwner() {
+    return !!(window.Store && Store.isGitHubReady && Store.isGitHubReady());
+  }
+
+  function applyOwner() {
+    var owner = isOwner();
+    document.body.classList.toggle('owner', owner);
+    if (!owner) State.editMode = false;
+    return owner;
+  }
+
+  function openLogin() {
+    if (isOwner()) return;
+    if (els.loginToken) els.loginToken.value = '';
+    if (els.loginStatus) {
+      els.loginStatus.textContent = '';
+      els.loginStatus.className = 'gh-status';
+    }
+    openModal(els.loginModal);
+    setTimeout(function () {
+      if (els.loginToken) els.loginToken.focus();
+    }, 60);
+  }
+
+  async function submitLogin() {
+    var token = els.loginToken ? els.loginToken.value.trim() : '';
+    if (!token) {
+      if (els.loginStatus) {
+        els.loginStatus.textContent = '请填写 GitHub Token';
+        els.loginStatus.className = 'gh-status error';
+      }
+      return;
+    }
+    var gh = Store.getGitHub();
+    Store.setGitHub({
+      token: token,
+      owner: gh.owner || 'bilibilicsg',
+      repo: gh.repo || 'homepage',
+      branch: gh.branch || 'main'
+    });
+    if (els.loginStatus) {
+      els.loginStatus.textContent = '正在验证…';
+      els.loginStatus.className = 'gh-status';
+    }
+    if (els.loginSubmit) els.loginSubmit.disabled = true;
+
+    var result;
+    try {
+      result = await Store.testGitHub();
+    } catch (err) {
+      result = { ok: false, message: (err && err.message) || '未知错误' };
+    }
+
+    if (els.loginSubmit) els.loginSubmit.disabled = false;
+
+    if (!result.ok || result.canPush === false) {
+      Store.setGitHub({ token: '' });
+      if (els.loginStatus) {
+        els.loginStatus.textContent = result.ok
+          ? '这个 Token 只有只读权限，无法发布。请换成 Contents 读写的 Token。'
+          : result.message;
+        els.loginStatus.className = 'gh-status error';
+      }
+      return;
+    }
+
+    applyOwner();
+    closeModal(els.loginModal);
+    updatePublishHint();
+    toast('管理模式已启用，现在可以修改并发布');
+  }
+
+  function logoutOwner() {
+    if (!window.confirm('退出管理模式？本机保存的 Token 会被清除，编辑入口将隐藏。')) return;
+    Store.setGitHub({ token: '' });
+    applyOwner();
+    closeModal(els.settingsModal);
+    renderAll();
+    toast('已退出管理，编辑入口已隐藏');
+  }
+
+  function dataUrlParts(dataUrl) {
+    var match = /^data:([^;,]+);base64,(.+)$/.exec(String(dataUrl || ''));
+    if (!match) return null;
+    var mime = match[1].toLowerCase();
+    var ext = mime === 'image/png' ? 'png'
+      : mime === 'image/webp' ? 'webp'
+        : mime === 'image/gif' ? 'gif' : 'jpg';
+    return { base64: match[2], ext: ext };
+  }
+
+  async function uploadImage(dataUrl, prefix) {
+    var parts = dataUrlParts(dataUrl);
+    if (!parts) throw new Error('图片格式无法上传，请重新选择');
+    var path = 'assets/uploads/' + prefix + '-' + Date.now() + '.' + parts.ext;
+    var result = await Store.publishBase64(path, parts.base64, 'Update ' + prefix + ' via web');
+    if (!result.ok) throw new Error(result.message);
+    return path;
+  }
+
   function openSettings() {
     var site = (Store.site && Store.site.site) || {};
     var profile = (Store.site && Store.site.profile) || {};
@@ -1551,6 +1656,10 @@
       els.ghStatus.className = 'gh-status';
     }
     updatePublishHint();
+    if (els.settingsSave) {
+      els.settingsSave.disabled = false;
+      els.settingsSave.textContent = isOwner() ? '保存并同步' : '保存设置';
+    }
     openModal(els.settingsModal);
   }
 
@@ -1638,7 +1747,7 @@
     els.setBgOverlayVal.textContent = String(isFinite(value) ? value : 0.15);
   }
 
-  function saveSettings() {
+  async function saveSettings() {
     var name = els.setName ? els.setName.value.trim() : '';
     if (!name) {
       toast('昵称不能为空');
@@ -1663,6 +1772,7 @@
     var avatar = State.avatarData ||
       (els.setAvatarPreview && els.setAvatarPreview.getAttribute('src')) ||
       (Store.site.profile && Store.site.profile.avatar) || '';
+    var backgroundImage = State.bgData || existingBackground.image || DEFAULT_BG_IMAGE;
 
     Store.setGitHub({
       token: els.setGhToken ? els.setGhToken.value.trim() : '',
@@ -1670,6 +1780,7 @@
       repo: els.setGhRepo ? els.setGhRepo.value.trim() : '',
       branch: (els.setGhBranch && els.setGhBranch.value.trim()) || 'main'
     });
+    var ghReady = Store.isGitHubReady();
 
     Store.saveSite({
       site: { title: name, accent: accent, theme: theme },
@@ -1680,7 +1791,7 @@
       },
       background: {
         type: els.setBgType ? els.setBgType.value : 'image',
-        image: State.bgData || existingBackground.image || DEFAULT_BG_IMAGE,
+        image: backgroundImage,
         gradient: els.setBgGradient ? els.setBgGradient.value.trim() : existingBackground.gradient,
         color: (els.setBgColor && els.setBgColor.value.trim()) || existingBackground.color || '#ece9e4',
         overlay: clamp(overlayValue, 0, 1),
@@ -1697,8 +1808,48 @@
 
     applyVisuals();
     updatePublishHint();
-    closeModal(els.settingsModal);
-    toast('设置已保存');
+
+    if (!ghReady) {
+      closeModal(els.settingsModal);
+      toast('设置已保存到本机。别人看不到本机修改；管理员登录后保存才会同步上线');
+      return;
+    }
+
+    var saveBtn = els.settingsSave;
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = '同步中…';
+    }
+    toast('设置已保存，正在同步上线…');
+
+    try {
+      var nextAvatar = avatar;
+      var nextBg = backgroundImage;
+      if (/^data:image\//i.test(nextAvatar)) nextAvatar = await uploadImage(nextAvatar, 'avatar');
+      if (/^data:image\//i.test(nextBg)) nextBg = await uploadImage(nextBg, 'background');
+
+      Store.saveSite({
+        profile: { avatar: nextAvatar },
+        background: { image: nextBg }
+      });
+      State.avatarData = null;
+      State.bgData = null;
+      applyVisuals();
+
+      var payload = JSON.parse(JSON.stringify(Store.site || {}));
+      var result = await Store.publish('content/site.json', payload, 'Update site settings via web');
+      if (!result.ok) throw new Error(result.message);
+
+      closeModal(els.settingsModal);
+      toast('设置已同步上线，约 1 分钟后全站生效');
+    } catch (err) {
+      toast('设置已保存到本机，但同步失败：' + ((err && err.message) || '未知错误'));
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '保存并同步';
+      }
+    }
   }
 
   function publishProject() {
@@ -1954,7 +2105,20 @@
       });
     }
     if (els.ghTestBtn) els.ghTestBtn.addEventListener('click', testGitHub);
+    if (els.ghLogout) els.ghLogout.addEventListener('click', logoutOwner);
     if (els.setBgOverlay) els.setBgOverlay.addEventListener('input', updateOverlayLabel);
+
+    // 管理员登录
+    if (els.adminBtn) els.adminBtn.addEventListener('click', openLogin);
+    if (els.loginSubmit) els.loginSubmit.addEventListener('click', submitLogin);
+    if (els.loginToken) {
+      els.loginToken.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          submitLogin();
+        }
+      });
+    }
 
     if (els.addMusicBtn) {
       els.addMusicBtn.addEventListener('click', function () {
@@ -1979,7 +2143,7 @@
       els.setAvatarFile.addEventListener('change', function () {
         var file = els.setAvatarFile.files && els.setAvatarFile.files[0];
         if (!file) return;
-        fileToDataURL(file, MAX_IMAGE_BYTES).then(function (dataUrl) {
+        fileToDataURL(file, MAX_AVATAR_BYTES).then(function (dataUrl) {
           if (!dataUrl) return;
           State.avatarData = dataUrl;
           if (els.setAvatarPreview) els.setAvatarPreview.src = dataUrl;
@@ -1992,7 +2156,7 @@
       els.setBgImageFile.addEventListener('change', function () {
         var file = els.setBgImageFile.files && els.setBgImageFile.files[0];
         if (!file) return;
-        fileToDataURL(file, MAX_IMAGE_BYTES).then(function (dataUrl) {
+        fileToDataURL(file, MAX_BG_BYTES).then(function (dataUrl) {
           if (!dataUrl) return;
           State.bgData = dataUrl;
           if (els.setBgType) els.setBgType.value = 'image';
@@ -2043,6 +2207,7 @@
 
     if (els.qDate && !els.qDate.value) els.qDate.value = todayString();
 
+    applyOwner();
     bindEvents();
     bindAudio();
     renderAll();

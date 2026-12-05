@@ -30,16 +30,17 @@ python3 -m http.server 8000
 
 然后打开 <http://127.0.0.1:8000/>。改完文件刷新即可，无需重新构建。
 
-## 在站内上传
+## 管理员模式与站内上传
 
-右上角 **↑ 上传内容** 可以发布项目或杂谈：
+站点是纯静态页，写操作全部走你自己的 GitHub Token，所以**访客看不到设置/上传/编辑入口，也无法写入仓库**：
 
-1. 选择「上传项目」或「发布杂谈」，填好表单后点发布。
-2. 内容先写入浏览器 localStorage 并立即出现在页面上，刷新不会丢。
-3. 在 **设置 → GitHub 同步** 里填好 token / owner / repo / branch 后，发布会同时通过 GitHub Contents API 提交到 `content/` 下的 JSON，Actions 随后自动部署上线。
-4. 没有配置 GitHub 时只会保存在本机，页面会提示「已保存到本机，配置 GitHub 后可同步上线」。
+1. 首次使用点右上角 **锁图标**，粘贴 GitHub Token，验证有写权限后启用管理模式；Token 只存在这台设备的浏览器（`cks.gh`）。
+2. 进入管理后才会出现 **⚙ 设置**、**↑ 上传内容** 和项目卡片的 **编辑**。点 **设置 → 退出管理** 可清除本机 Token，编辑入口立即隐藏。
+3. 上传项目/杂谈：内容先写入 localStorage 并在页面立即出现，同时通过 GitHub Contents API 提交到 `content/*.json`，Actions 自动部署，约 1 分钟后所有人可见。
+4. **头像、背景、简介、音乐等设置**保存时也会同步：图片会先压到 400KB/900KB 内传到 `assets/uploads/`，再提交 `content/site.json`，所以别人刷新就能看到，不再只是本机效果。
+5. 没有 Token 或同步失败时只会保存在本机，页面会明确提示「仅本机 / 同步失败」；本机修改可用设置里的「清除本地修改」还原成仓库版本。
 
-> 设置里的「清除本地修改」会清掉 localStorage 覆盖，恢复成仓库里的 `content/*.json`。
+> 说明：访客看不到编辑按钮是界面层；真正的防线是 GitHub 权限——没有该仓库 Contents 写权限的 Token 无法提交。不要把自己的 Token 发到聊天或截图里。
 
 ## 音乐与网易云
 
@@ -60,11 +61,11 @@ python3 -m http.server 8000
 
 ## 设置里的 GitHub Token
 
-- 类型：Fine-grained personal access token（不是 classic token）。
+- 类型：Fine-grained personal access token（不是 classic token），或带 `repo` 权限的 classic token。
 - 仓库访问：只选 `bilibilicsg/homepage`。
-- 权限：**Contents → Read and write**（读取 sha 与提交 JSON 都需要）。
+- 权限：**Contents → Read and write**（读取 sha、上传图片、提交 JSON 都需要）。
 - Token 只保存在当前浏览器的 localStorage（键 `cks.gh`），不会写进网页、`content/*.json` 或仓库。
-- 公共电脑用完请在设置里清空并保存；站内「清除本地修改」也会清掉它。
+- 公共电脑用完请在 **设置 → 退出管理** 里清除；站内「清除本地修改」也会清掉它。
 
 ## 数据放在哪
 
