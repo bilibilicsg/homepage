@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ece9e4">
+<title>厨神根的小站</title>
+<meta name="description" content="厨神根的个人小站：项目、音乐与杂谈。">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"><div class="bg-image"></div><div class="bg-gradient"></div><div class="bg-overlay"></div></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#/projects">
+      <span class="brand-avatar"><img id="brandAvatar" src="assets/avatar.png" alt=""></span>
+      <span id="brandName">厨神根</span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#/projects" data-nav="projects">☰ 项目</a>
+      <a href="#/music" data-nav="music">♪ 音乐</a>
+      <a href="#/talks" data-nav="talks">✎ 杂谈</a>
+    </nav>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="settingsBtn" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9.4 5.6.1-1.6-.1-1.6-2.1-.5a7 7 0 0 0-.6-1.5l1.1-1.8-2.2-2.2-1.8 1.1a7 7 0 0 0-1.5-.6L13.6 2h-3.2l-.5 2.1a7 7 0 0 0-1.5.6L6.6 3.6 4.4 5.8l1.1 1.8a7 7 0 0 0-.6 1.5l-2.1.5-.1 1.6.1 1.6 2.1.5c.1.5.3 1 .6 1.5l-1.1 1.8 2.2 2.2 1.8-1.1c.5.3 1 .5 1.5.6l.5 2.1h3.2l.5-2.1c.5-.1 1-.3 1.5-.6l1.8 1.1 2.2-2.2-1.1-1.8c.3-.5.5-1 .6-1.5l2.1-.5Z"/></svg>
+      </button>
+      <button class="icon-btn accent" id="uploadBtn" title="上传内容" aria-label="上传内容">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3 6.5 8.5l1.4 1.4L11 6.8V16h2V6.8l3.1 3.1 1.4-1.4L12 3ZM5 18h14v2H5v-2Z"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 4a8 8 0 1 0 8 8 6 6 0 0 1-8-8Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <section class="profile-card glass">
+      <div class="avatar-ring"><img id="profileAvatar" src="assets/avatar.png" alt="头像"></div>
+      <h1 class="profile-name" id="profileName">厨神根</h1>
+      <p class="profile-bio" id="profileBio">写代码，也写漫画 App。</p>
+      <div class="socials" id="socials"></div>
+      <div class="stats" id="stats">
+        <div class="stat"><b class="stat-num">19415</b><span class="stat-label">访问量</span></div>
+        <div class="stat"><b class="stat-num">5954</b><span class="stat-label">访客数</span></div>
+      </div>
+    </section>
+
+    <section class="side-music glass" id="sideMusic">
+      <div class="side-music-head">
+        <span class="side-music-title"><span class="block-icon">♪</span>音乐</span>
+        <a class="side-music-link" href="#/music">全部 →</a>
+      </div>
+      <div class="mini-player" id="miniPlayer">
+        <div class="mini-cover" id="miniCover">♪</div>
+        <div class="mini-meta">
+          <b id="miniTitle">背景音乐</b>
+          <span id="miniArtist">厨神根</span>
+          <div class="bar" id="miniBar"><i id="miniFill"></i></div>
+        </div>
+        <div class="mini-controls">
+          <button id="miniPrev" title="上一首">⏮</button>
+          <button id="miniPlay" class="primary" title="播放/暂停">▶</button>
+          <button id="miniNext" title="下一首">⏭</button>
+        </div>
+        <div class="mini-progress" id="miniProgress"></div>
+      </div>
+      <div class="netease-box" id="neteaseBox" hidden>
+        <iframe id="neteaseFrame" title="网易云音乐播放器" allow="autoplay" loading="lazy"></iframe>
+      </div>
+    </section>
+
+    <section class="search-box glass">
+      <span class="search-icon">⌕</span>
+      <input id="searchInput" type="search" placeholder="搜索项目、杂谈…" autocomplete="off">
+    </section>
+  </aside>
+
+  <main class="content">
+    <section class="page active" id="pageProjects">
+      <div class="page-head">
+        <div class="page-title-wrap">
+          <span class="page-icon">▣</span>
+          <div>
+            <h1 class="page-title">我的项目</h1>
+            <p class="page-desc">这里展示我做的一些个人项目、工具和实验性作品，共 <span id="projectCount">0</span> 个。</p>
+          </div>
+        </div>
+        <button class="ghost-btn" id="editProjectsBtn">✎ 编辑</button>
+      </div>
+      <div class="project-grid" id="projectGrid"></div>
+      <div class="view-more">
+        <a class="outline-btn" id="githubMore" href="https://github.com/bilibilicsg" target="_blank" rel="noopener">⌘ View More on GitHub</a>
+      </div>
+    </section>
+
+    <section class="page" id="pageTalks">
+      <div class="page-head">
+        <div class="page-title-wrap">
+          <span class="page-icon">✎</span>
+          <div>
+            <h1 class="page-title">杂谈</h1>
+            <p class="page-desc">写点开发记录、踩坑和没头没尾的想法，共 <span id="talkCount">0</span> 篇。</p>
+          </div>
+        </div>
+        <button class="ghost-btn" id="newTalkBtn">＋ 写一篇</button>
+      </div>
+      <div class="talk-list" id="talkList"></div>
+    </section>
+
+    <section class="page" id="pageMusic">
+      <div class="page-head">
+        <div class="page-title-wrap">
+          <span class="page-icon">♪</span>
+          <div>
+            <h1 class="page-title">音乐</h1>
+            <p class="page-desc">写代码时的背景音，点播放就能听。</p>
+          </div>
+        </div>
+      </div>
+      <p class="netease-note">♪ 左栏已启用网易云播放器，这里不再播放本地歌单。</p>
+      <div class="music-panel glass">
+        <div class="music-cover" id="bigCover">♪</div>
+        <div class="music-meta">
+          <b id="bigTitle">背景音乐</b>
+          <span id="bigArtist">厨神根</span>
+          <div class="bar big" id="bigBar"><i id="bigFill"></i></div>
+        </div>
+        <div class="music-controls">
+          <button id="bigPrev" class="round-btn" title="上一首">⏮</button>
+          <button id="bigPlay" class="round-btn primary" title="播放/暂停">▶</button>
+          <button id="bigNext" class="round-btn" title="下一首">⏭</button>
+        </div>
+      </div>
+      <div class="track-list" id="trackList"></div>
+    </section>
+
+    <section class="page" id="pagePost">
+      <div id="postDetail"></div>
+    </section>
+
+    <footer class="site-footer glass">
+      <div class="footer-social" id="footerSocial"></div>
+      <div class="footer-info">
+        <span id="footerText">© 2026 厨神根</span>
+        <span class="footer-dot">·</span>
+        <a href="https://github.com/bilibilicsg" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-credit">Powered by 纯静态 HTML/CSS/JS</div>
+    </footer>
+  </main>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<!-- 设置弹窗 -->
+<div class="modal" id="settingsModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="站点设置">
+    <div class="modal-head"><h2>站点设置</h2><button class="modal-close" id="settingsClose" data-close="settingsModal">×</button></div>
+    <div class="modal-body">
+      <div class="form-section">
+        <h3>个人信息</h3>
+        <div class="form-row two">
+          <label class="field"><span>昵称</span><input id="setName" type="text" placeholder="厨神根"></label>
+          <label class="field"><span>头像</span><input id="setAvatarFile" type="file" accept="image/*"></label>
+        </div>
+        <div class="avatar-preview"><img id="setAvatarPreview" src="assets/avatar.png" alt="头像预览"></div>
+        <label class="field"><span>个人简介</span><textarea id="setBio" rows="2" placeholder="写代码，也写漫画 App。"></textarea></label>
+      </div>
+
+      <div class="form-section">
+        <h3>背景与主题</h3>
+        <div class="form-row two">
+          <label class="field"><span>背景类型</span>
+            <select id="setBgType">
+              <option value="image">图片</option>
+              <option value="gradient">渐变</option>
+              <option value="color">纯色</option>
+            </select>
+          </label>
+          <label class="field"><span>背景图片</span><input id="setBgImageFile" type="file" accept="image/*"></label>
+        </div>
+        <label class="field"><span>渐变 CSS（type=gradient 时生效）</span><input id="setBgGradient" type="text" placeholder="linear-gradient(...)"></label>
+        <div class="form-row two">
+          <label class="field"><span>纯色（type=color）</span><input id="setBgColor" type="text" placeholder="#ece9e4"></label>
+          <label class="field"><span>遮罩强度 <b id="setBgOverlayVal">0.15</b></span><input id="setBgOverlay" type="range" min="0" max="0.9" step="0.05"></label>
+        </div>
+        <div class="form-row two">
+          <label class="field"><span>强调色</span><input id="setAccent" type="color" value="#ff3d7f"></label>
+          <label class="field"><span>主题</span>
+            <select id="setTheme"><option value="light">浅色</option><option value="dark">深色</option></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>背景音乐</h3>
+        <div class="music-edit-list" id="setMusicList"></div>
+        <div class="form-row three">
+          <input id="addMusicTitle" type="text" placeholder="歌名">
+          <input id="addMusicArtist" type="text" placeholder="歌手">
+          <input id="addMusicUrl" type="url" placeholder="音频 URL">
+        </div>
+        <button class="ghost-btn" id="addMusicBtn">＋ 添加歌曲</button>
+      </div>
+
+      <div class="form-section">
+        <h3>网易云音乐 <small>（可选，放在左栏播放）</small></h3>
+        <div class="form-row two">
+          <label class="field"><span>类型</span>
+            <select id="setNeteaseType">
+              <option value="">不使用</option>
+              <option value="song">单曲</option>
+              <option value="playlist">歌单</option>
+            </select>
+          </label>
+          <label class="field"><span>歌曲 / 歌单 ID 或分享链接</span>
+            <input id="setNeteaseId" type="text" placeholder="如 1824045033 或 music.163.com/playlist?id=…">
+          </label>
+        </div>
+        <p class="hint">使用网易云官方外链播放器，填分享链接里的数字 ID 即可；VIP 或版权受限的歌曲可能无法播放。</p>
+      </div>
+
+      <div class="form-section">
+        <h3>GitHub 同步 <small>（可选，配置后上传才能发布上线）</small></h3>
+        <label class="field"><span>Personal Access Token（只存在本机浏览器）</span><input id="setGhToken" type="password" placeholder="github_pat_… 或 ghp_…" autocomplete="off"></label>
+        <div class="form-row three">
+          <input id="setGhOwner" type="text" placeholder="owner" value="bilibilicsg">
+          <input id="setGhRepo" type="text" placeholder="repo" value="homepage">
+          <input id="setGhBranch" type="text" placeholder="branch" value="main">
+        </div>
+        <div class="gh-test-row"><button class="ghost-btn" id="ghTestBtn">测试连接</button><span id="ghStatus" class="gh-status"></span></div>
+        <p class="hint">Token 只需 Fine-grained token：目标仓库 Contents 读写权限。不会写进网页代码或仓库。</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost-btn" id="settingsReset">清除本地修改</button>
+      <div class="foot-right">
+        <button class="ghost-btn" data-close="settingsModal">取消</button>
+        <button class="primary-btn" id="settingsSave">保存设置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 上传弹窗 -->
+<div class="modal" id="uploadModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="上传内容">
+    <div class="modal-head"><h2>上传内容</h2><button class="modal-close" data-close="uploadModal">×</button></div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button class="tab active" id="tabProject" data-tab="project">上传项目</button>
+        <button class="tab" id="tabPost" data-tab="post">发布杂谈</button>
+      </div>
+
+      <div class="tab-pane active" id="uploadProjectPane">
+        <div class="form-row two">
+          <label class="field"><span>项目名称</span><input id="pTitle" type="text" placeholder="漫库"></label>
+          <label class="field"><span>标签</span><input id="pTag" type="text" placeholder="App / 工具 / 网站"></label>
+        </div>
+        <label class="field"><span>一句话描述</span><input id="pDesc" type="text" placeholder="清爽的漫画阅读器…"></label>
+        <div class="form-row two">
+          <label class="field"><span>链接</span><input id="pUrl" type="url" placeholder="https://github.com/…"></label>
+          <label class="field"><span>图标</span><input id="pIconFile" type="file" accept="image/*"></label>
+        </div>
+        <label class="field"><span>亮点（逗号分隔，可选）</span><input id="pHighlights" type="text" placeholder="翻页 / 条漫双模式, 离线缓存"></label>
+        <div class="publish-actions"><button class="primary-btn" id="publishProject">发布项目</button></div>
+      </div>
+
+      <div class="tab-pane" id="uploadPostPane">
+        <div class="form-row two">
+          <label class="field"><span>标题</span><input id="qTitle" type="text" placeholder="今天踩了个坑"></label>
+          <label class="field"><span>日期</span><input id="qDate" type="date"></label>
+        </div>
+        <label class="field"><span>标签（逗号分隔）</span><input id="qTags" type="text" placeholder="Flutter, 踩坑"></label>
+        <label class="field"><span>摘要</span><input id="qSummary" type="text" placeholder="一句话说清楚这篇写了什么"></label>
+        <label class="field"><span>正文（支持 Markdown 常用语法）</span><textarea id="qBody" rows="9" placeholder="## 小标题&#10;&#10;正文…"></textarea></label>
+        <div class="publish-actions"><button class="primary-btn" id="publishPost">发布杂谈</button></div>
+      </div>
+      <p class="publish-hint" id="publishHint"></p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

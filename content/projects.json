@@ -1,0 +1,82 @@
+[
+  {
+    "id": "manku",
+    "title": "漫库",
+    "tag": "Flutter · 漫画",
+    "description": "Flutter 写的漫画阅读器，支持翻页与条漫两种模式、离线缓存和多线路测速。",
+    "url": "https://github.com/bilibilicsg/manku",
+    "repo": "https://github.com/bilibilicsg/manku",
+    "icon": "📚",
+    "highlights": ["翻页 / 条漫双模式", "离线缓存", "多线路测速", "浏览器 UA 图片加载"]
+  },
+  {
+    "id": "flywing",
+    "title": "Flywing 飞翼",
+    "tag": "Android",
+    "description": "广东天翼校园网的第三方 Android 客户端，用来查套餐、流量和在线状态。",
+    "url": "https://github.com/bilibilicsg/Flywing",
+    "repo": "https://github.com/bilibilicsg/Flywing",
+    "icon": "🛰️",
+    "highlights": ["校园网工具", "Android 原生", "轻量无广告"]
+  },
+  {
+    "id": "blog",
+    "title": "Blog 博客",
+    "tag": "网站 · 前端",
+    "description": "这个站点本身：纯静态 HTML/CSS/JS，数据存 JSON，GitHub Pages 自动部署。",
+    "url": "https://github.com/bilibilicsg/homepage",
+    "repo": "https://github.com/bilibilicsg/homepage",
+    "icon": "📝",
+    "highlights": ["零构建依赖", "hash 路由", "站内发布"]
+  },
+  {
+    "id": "imgbed",
+    "title": "ImgBed",
+    "tag": "工具 · 图床",
+    "description": "基于 Cloudflare 的自托管图床，拖拽上传，支持多种存储后端。",
+    "url": "https://github.com/MarSeventh/CloudFlare-ImgBed",
+    "repo": "https://github.com/MarSeventh/CloudFlare-ImgBed",
+    "icon": "🖼️",
+    "highlights": ["自托管", "Cloudflare", "多存储后端"]
+  },
+  {
+    "id": "openlist",
+    "title": "OpenList",
+    "tag": "自托管 · 工具",
+    "description": "一个支持多存储的文件列表程序，把网盘挂成一个网页目录。",
+    "url": "https://github.com/OpenListTeam/OpenList",
+    "repo": "https://github.com/OpenListTeam/OpenList",
+    "icon": "📂",
+    "highlights": ["多存储", "WebDAV", "Docker 部署"]
+  },
+  {
+    "id": "libretv",
+    "title": "LibreTV",
+    "tag": "影音",
+    "description": "轻量的在线影视聚合前端，Docker 一条命令就能跑起来。",
+    "url": "https://github.com/LibreSpark/LibreTV",
+    "repo": "https://github.com/LibreSpark/LibreTV",
+    "icon": "📺",
+    "highlights": ["影视聚合", "自托管", "响应式"]
+  },
+  {
+    "id": "moontv",
+    "title": "MoonTV",
+    "tag": "影音 · 占位",
+    "description": "影视聚合播放站，支持多源切换与收藏，链接暂用 GitHub 主页占位。",
+    "url": "https://github.com/bilibilicsg",
+    "repo": "",
+    "icon": "🌙",
+    "highlights": ["多源切换", "收藏", "占位项目"]
+  },
+  {
+    "id": "picbed",
+    "title": "PicBed",
+    "tag": "工具 · 占位",
+    "description": "另一个图床实验，目标是只用静态托管也能存图，链接暂用 GitHub 主页占位。",
+    "url": "https://github.com/bilibilicsg",
+    "repo": "",
+    "icon": "🏞️",
+    "highlights": ["静态托管", "图床实验", "占位项目"]
+  }
+]

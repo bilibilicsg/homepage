@@ -1,0 +1,676 @@
+/* ============================================================
+   responsive.css — 响应式断点
+   ≤1080 紧凑  /  ≤860 单列（侧栏上移、播放器贴底）  /  ≤560 手机  /  ≤400 极窄
+   ============================================================ */
+
+/* ---------------- 平板 / 小桌面 ---------------- */
+
+@media (max-width: 1080px) {
+  :root {
+    --sidebar-w: 256px;
+    --gap: 18px;
+  }
+
+  .page-title {
+    font-size: 23px;
+  }
+
+  .mini-player {
+    left: 16px;
+    bottom: 16px;
+    width: 280px;
+  }
+}
+
+/* ---------------- ≤860：单列 ---------------- */
+
+@media (max-width: 860px) {
+  :root {
+    --sidebar-w: 100%;
+    --gap: 14px;
+    --radius: 20px;
+  }
+
+  body {
+    padding-bottom: calc(82px + var(--safe-b));
+  }
+
+  .topbar {
+    padding: 10px 12px 0;
+    padding-top: max(10px, env(safe-area-inset-top, 0px));
+  }
+
+  .topbar-inner {
+    height: 56px;
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .brand-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand {
+    font-size: 14.5px;
+    gap: 8px;
+  }
+
+  .main-nav a {
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+
+  .icon-btn {
+    width: 35px;
+    height: 35px;
+  }
+
+  .layout {
+    width: 100%;
+    margin: 14px auto 0;
+    padding: 0 14px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  /* 侧栏不再是 sticky，整块移到内容上方 */
+  .sidebar {
+    position: static;
+    top: auto;
+    gap: 12px;
+  }
+
+  .content {
+    gap: 18px;
+    padding-bottom: 18px;
+  }
+
+  .project-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-head {
+    align-items: center;
+  }
+
+  .page-title {
+    font-size: 22px;
+  }
+
+  .page-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+  }
+
+  /* 迷你播放器变底部横条 */
+  .mini-player {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + var(--safe-b));
+    width: auto;
+    max-width: none;
+    padding: 9px 12px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    border-radius: 16px;
+  }
+
+  /* 侧栏音乐卡在窄屏拆开：头部隐藏，播放器回到贴底横条，
+     网易云 iframe 留在侧栏文档流里 */
+  .side-music {
+    display: contents;
+  }
+
+  .side-music-head {
+    display: none;
+  }
+
+  .side-music .mini-player {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + var(--safe-b));
+    z-index: 45;
+    width: auto;
+    max-width: none;
+    padding: 9px 12px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    border-radius: 16px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-lg);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(145%);
+    backdrop-filter: blur(var(--blur)) saturate(145%);
+  }
+
+  .side-music .netease-box {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .mini-cover {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    font-size: 17px;
+  }
+
+  .mini-controls button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .site-footer {
+    margin-bottom: 4px;
+  }
+
+  /* 弹窗更适合窄屏 */
+  .modal {
+    padding: 16px;
+  }
+
+  .modal-card {
+    max-height: 90dvh;
+  }
+}
+
+/* ---------------- ≤620：手机 ---------------- */
+
+@media (max-width: 620px) {
+  body {
+    font-size: 14.5px;
+  }
+
+  #brandName {
+    display: none;
+  }
+
+  .topbar-inner {
+    padding-left: 8px;
+  }
+
+  .main-nav {
+    margin: 0 auto;
+  }
+
+  .main-nav a {
+    padding: 6px 9px;
+    font-size: 12.5px;
+    gap: 3px;
+  }
+
+  .topbar-actions {
+    gap: 3px;
+  }
+
+  .icon-btn {
+    width: 33px;
+    height: 33px;
+  }
+
+  .layout {
+    padding: 0 10px;
+    margin-top: 12px;
+  }
+
+  .profile-card {
+    padding: 20px 16px 17px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+    text-align: left;
+  }
+
+  .avatar-ring {
+    grid-row: 1 / span 2;
+    width: 74px;
+    height: 74px;
+    margin: 0;
+  }
+
+  .profile-name {
+    font-size: 18px;
+    align-self: end;
+  }
+
+  .profile-bio {
+    align-self: start;
+    margin-top: 2px;
+  }
+
+  .socials {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    margin-top: 13px;
+  }
+
+  .stats {
+    grid-column: 1 / -1;
+    margin-top: 13px;
+    padding-top: 12px;
+  }
+
+  .social-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .block {
+    padding: 16px;
+  }
+
+  .page-title {
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .page-desc {
+    font-size: 12.5px;
+  }
+
+  .page-head {
+    gap: 10px;
+  }
+
+  .page-head .ghost-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .project-card {
+    padding: 15px;
+    gap: 9px;
+  }
+
+  .project-edit {
+    opacity: 1;
+    transform: none;
+  }
+
+  .talk-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 15px 16px;
+  }
+
+  .talk-date {
+    padding: 0;
+    font-size: 11px;
+  }
+
+  .talk-title {
+    font-size: 16px;
+  }
+
+  .talk-summary {
+    -webkit-line-clamp: 3;
+  }
+
+  .article-view {
+    padding: 20px 17px 24px;
+  }
+
+  .article-head h1 {
+    font-size: 22px;
+  }
+
+  .article-body {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .music-panel {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .music-cover {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    font-size: 24px;
+  }
+
+  .music-meta b {
+    font-size: 15px;
+  }
+
+  .music-meta .bar {
+    margin-top: 9px;
+  }
+
+  .music-controls {
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 12px;
+    padding-top: 2px;
+  }
+
+  .round-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .round-btn.primary {
+    width: 46px;
+    height: 46px;
+  }
+
+  .track-row {
+    padding: 10px 12px;
+    gap: 11px;
+  }
+
+  .track-cover {
+    width: 40px;
+    height: 40px;
+  }
+
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 17px 18px;
+  }
+
+  .footer-credit {
+    margin-left: 0;
+  }
+
+  /* 表单单列 */
+  .form-row.two,
+  .form-row.three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 0;
+    animation-name: sheetIn;
+  }
+
+  @keyframes sheetIn {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .modal-head {
+    padding: 15px 16px;
+  }
+
+  .modal-head h2 {
+    font-size: 16.5px;
+  }
+
+  .modal-body {
+    padding: 16px;
+  }
+
+  .modal-foot {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .modal-foot .ghost-btn,
+  .modal-foot .primary-btn {
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+
+  .toast {
+    bottom: calc(86px + var(--safe-b));
+    font-size: 12.5px;
+    padding: 10px 16px;
+  }
+
+  .mini-player {
+    padding: 8px 10px;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .mini-cover {
+    width: 38px;
+    height: 38px;
+  }
+
+  .mini-controls button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .mini-meta b {
+    font-size: 12px;
+  }
+
+  /* 手机端把资料卡压扁、分类/标签改成横向滑动条，
+     让正文不被十几行侧栏推到 4 屏之后。 */
+  .profile-card {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+    text-align: left;
+    padding: 14px 16px 12px;
+  }
+
+  .avatar-ring {
+    grid-row: 1 / 4;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    padding: 3px;
+  }
+
+  .avatar-ring img {
+    border-width: 2px;
+  }
+
+  .profile-name {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .profile-bio {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .socials {
+    justify-content: flex-start;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .social-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .stats {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .block {
+    padding: 11px 12px;
+  }
+
+  .block-title {
+    margin-bottom: 7px;
+    font-size: 12.5px;
+  }
+
+  .cat-list,
+  .tag-cloud {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 7px;
+    padding-bottom: 2px;
+  }
+
+  .cat-list::-webkit-scrollbar,
+  .tag-cloud::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-row,
+  .cat-row:last-child {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--glass-soft);
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .cat-name {
+    max-width: 8em;
+  }
+
+  .cat-count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 10.5px;
+  }
+}
+
+/* ---------------- ≤400：390px 宽重点保障 ---------------- */
+
+@media (max-width: 400px) {
+  .topbar {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .topbar-inner {
+    gap: 4px;
+    padding: 0 6px;
+  }
+
+  .brand {
+    gap: 0;
+  }
+
+  .brand-avatar {
+    width: 29px;
+    height: 29px;
+  }
+
+  .main-nav {
+    gap: 0;
+  }
+
+  .main-nav a {
+    padding: 6px 7px;
+    font-size: 12px;
+    gap: 2px;
+  }
+
+  .topbar-actions {
+    gap: 1px;
+  }
+
+  .icon-btn {
+    width: 31px;
+    height: 31px;
+  }
+
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .layout {
+    padding: 0 8px;
+  }
+
+  .page-title {
+    font-size: 19px;
+  }
+
+  .page-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .page-head .ghost-btn {
+    padding: 6px 10px;
+  }
+
+  .profile-card {
+    column-gap: 13px;
+    padding: 18px 14px 15px;
+  }
+
+  .avatar-ring {
+    width: 66px;
+    height: 66px;
+  }
+
+  .socials {
+    gap: 6px;
+  }
+
+  .tag-cloud {
+    gap: 6px;
+  }
+
+  .tag-chip {
+    padding: 4px 10px;
+    font-size: 11.5px;
+  }
+
+  .site-footer {
+    padding: 15px;
+  }
+
+  .mini-meta .bar {
+    margin-top: 5px;
+  }
+}
+
+/* ---------------- 横屏矮屏 ---------------- */
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .topbar {
+    position: static;
+  }
+
+  .sidebar {
+    position: static;
+  }
+
+  .modal-card {
+    max-height: 94dvh;
+  }
+}

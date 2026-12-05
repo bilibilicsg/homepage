@@ -1,0 +1,26 @@
+[
+  {
+    "id": "manku-0-7-4",
+    "title": "漫库 0.7.4 发布记录",
+    "date": "2026-11-28",
+    "summary": "一次以修 bug 为主的更新：双击缩放、条漫拼接、多线路测速和离线进度都顺了一遍。",
+    "tags": ["漫库", "Flutter", "发布"],
+    "body": "## 0.7.4 改了什么\n\n漫库 0.7.4 是一个偏修修补补的版本，没有加很重的功能，但阅读体验顺了不少。\n\n- 翻页模式补上双击缩放，图片放大后不再跑位；\n- 条漫模式的自动拼接更稳，长图之间不再出现一条白缝；\n- 多线路测速重写，进详情页时并行测速，优先选延迟最低的线路；\n- 离线缓存的进度提示改成真实进度，不再转圈卡住。\n\n## 一个实现细节\n\n图片加载统一走 `repository.fetchImage`，因为图床会校验 UA，直接 `Image.network` 会拿到 403。核心逻辑大概是这样：\n\n```dart\nfinal bytes = await repository.fetchImage(url);\nreturn Image.memory(bytes, fit: BoxFit.fitWidth);\n```\n\n## 还没做完的\n\n> 阅读记录目前只存在本地，换设备就丢了。下一版想接一个轻量的同步服务，但还在纠结要不要自己写后端。\n\n0.7.5 先把 WebDAV 备份做出来吧。"
+  },
+  {
+    "id": "static-blog-setup",
+    "title": "这个静态博客是怎么搭的",
+    "date": "2026-12-01",
+    "summary": "零构建、三份 JSON、hash 路由，加上 GitHub Pages，就是一个能自己发文章的博客。",
+    "tags": ["前端", "GitHub Pages", "折腾"],
+    "body": "## 为什么又折腾一个博客\n\n之前内容散在 GitHub、公众号和备忘录里，想找个地方把项目、音乐和杂谈放在一起。要求很简单：纯静态、不花钱、打开快，最好还能在网页里直接发文章。\n\n## 结构\n\n整站没有构建步骤，`index.html` 加几份 JSON 就是全部数据：\n\n- `css/` 负责外观，`js/` 只做数据和交互；\n- `content/` 三份 JSON 是唯一内容源；\n- `assets/` 放头像、背景和音频。\n\n```text\nindex.html\ncss/      样式\njs/       store.js + app.js\ncontent/  site / projects / posts\nassets/   头像、背景、音频\n```\n\n页面用 hash 路由切换，数据由 `Store.init()` 并行 fetch 三份 JSON，再用 localStorage 覆盖。这样不联网也能看，改坏了还能一键清除本地修改。\n\n## 部署\n\n推送到 `bilibilicsg/homepage` 的 `main` 分支，GitHub Actions 自动发布到 Pages，整个过程不需要服务器。\n\n> 唯一要注意的是仓库 Pages 的 Source 要选 GitHub Actions，不然会等一个永远不来的 gh-pages 分支。"
+  },
+  {
+    "id": "flutter-image-403",
+    "title": "一个 Flutter 踩坑：图片总是 403",
+    "date": "2026-12-04",
+    "summary": "图床 WAF 认 UA：Dart 默认的请求头直接吃 1010，改成像浏览器之后世界安静了。",
+    "tags": ["Flutter", "踩坑", "Android"],
+    "body": "## 问题\n\n漫库的图片一直加载失败，日志里只有一行：\n\n```text\nHTTP 403: error code 1010\n```\n\n换浏览器打开同一个 URL 却正常，说明不是链接失效，而是请求被图床识别并拦截了。\n\n## 原因\n\nFlutter 的 `Image.network` 默认 UA 是 `Dart/3.x (dart:io)`，图床的 WAF 看到这个 UA 直接返回 1010。之前没暴露，是因为那阵子走的另一条线路。\n\n- 浏览器默认 UA 能过 WAF，所以网页打开正常；\n- Dart 的 `dart:io` UA 被当成脚本流量；\n- 图床文档里并没有提这条规则。\n\n## 解决\n\n所有图片请求改成自己发 HTTP，带上浏览器 UA，再交给 `Image.memory`：\n\n```dart\nfinal res = await http.get(uri, headers: {\n  'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36',\n  'Referer': baseUrl,\n});\n```\n\n顺手加了 Referer 和简单的重试，403 基本消失。\n\n> 教训：第三方图床的 UA/Referer 校验不会写在文档里，能做的只有让请求看起来像一个普通浏览器。"
+  }
+]
