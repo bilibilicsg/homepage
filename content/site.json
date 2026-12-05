@@ -9,8 +9,8 @@
   },
   "profile": {
     "name": "厨神根",
-    "avatar": "assets/uploads/avatar-1796452690915.jpg",
-    "bio": "一个无聊的人",
+    "avatar": "assets/avatar.png",
+    "bio": "写代码，也写漫画 App。",
     "socials": [
       {
         "label": "GitHub",
@@ -26,7 +26,7 @@
   },
   "background": {
     "type": "image",
-    "image": "assets/uploads/background-1796452695948.png",
+    "image": "assets/bg.svg",
     "gradient": "linear-gradient(135deg, #f6e7ea 0%, #ece9e4 45%, #e3e8f0 100%)",
     "color": "#ece9e4",
     "overlay": 0.15,
@@ -35,10 +35,17 @@
   "music": {
     "autoplay": false,
     "volume": 0.6,
-    "playlist": [],
+    "playlist": [
+      {
+        "title": "Ambient #1",
+        "artist": "厨神根",
+        "src": "assets/music/ambient.wav",
+        "cover": ""
+      }
+    ],
     "netease": {
-      "type": "",
-      "id": ""
+      "type": "playlist",
+      "id": "6587823389"
     }
   },
   "stats": {
