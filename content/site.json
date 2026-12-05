@@ -9,8 +9,8 @@
   },
   "profile": {
     "name": "厨神根",
-    "avatar": "assets/avatar.png",
-    "bio": "写代码，也写漫画 App。",
+    "avatar": "assets/uploads/avatar-1796452690915.jpg",
+    "bio": "一个无聊的人",
     "socials": [
       {
         "label": "GitHub",
@@ -26,7 +26,7 @@
   },
   "background": {
     "type": "image",
-    "image": "assets/bg.svg",
+    "image": "assets/uploads/background-1796452695948.png",
     "gradient": "linear-gradient(135deg, #f6e7ea 0%, #ece9e4 45%, #e3e8f0 100%)",
     "color": "#ece9e4",
     "overlay": 0.15,
@@ -35,23 +35,29 @@
   "music": {
     "autoplay": false,
     "volume": 0.6,
-    "playlist": [
-      {
-        "title": "Ambient #1",
-        "artist": "厨神根",
-        "src": "assets/music/ambient.wav",
-        "cover": ""
-      }
-    ]
+    "playlist": [],
+    "netease": {
+      "type": "playlist",
+      "id": "6587823389"
+    }
   },
   "stats": {
     "visits": 19415,
     "visitors": 5954
   },
   "categories": [
-    { "name": "项目", "count": 8 },
-    { "name": "杂谈", "count": 3 },
-    { "name": "音乐", "count": 1 }
+    {
+      "name": "项目",
+      "count": 8
+    },
+    {
+      "name": "杂谈",
+      "count": 3
+    },
+    {
+      "name": "音乐",
+      "count": 1
+    }
   ],
   "tags": [
     "Flutter",
