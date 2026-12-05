@@ -55,19 +55,5 @@
       "WebDAV",
       "Docker 部署"
     ]
-  },
-  {
-    "id": "picbed",
-    "title": "PicBed",
-    "tag": "工具 · 占位",
-    "description": "另一个图床实验，目标是只用静态托管也能存图，链接暂用 GitHub 主页占位。",
-    "url": "https://github.com/bilibilicsg",
-    "repo": "",
-    "icon": "🏞️",
-    "highlights": [
-      "静态托管",
-      "图床实验",
-      "占位项目"
-    ]
   }
 ]
