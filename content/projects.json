@@ -7,7 +7,12 @@
     "url": "https://github.com/bilibilicsg/manku",
     "repo": "https://github.com/bilibilicsg/manku",
     "icon": "📚",
-    "highlights": ["翻页 / 条漫双模式", "离线缓存", "多线路测速", "浏览器 UA 图片加载"]
+    "highlights": [
+      "翻页 / 条漫双模式",
+      "离线缓存",
+      "多线路测速",
+      "浏览器 UA 图片加载"
+    ]
   },
   {
     "id": "flywing",
@@ -17,17 +22,11 @@
     "url": "https://github.com/bilibilicsg/Flywing",
     "repo": "https://github.com/bilibilicsg/Flywing",
     "icon": "🛰️",
-    "highlights": ["校园网工具", "Android 原生", "轻量无广告"]
-  },
-  {
-    "id": "blog",
-    "title": "Blog 博客",
-    "tag": "网站 · 前端",
-    "description": "这个站点本身：纯静态 HTML/CSS/JS，数据存 JSON，GitHub Pages 自动部署。",
-    "url": "https://github.com/bilibilicsg/homepage",
-    "repo": "https://github.com/bilibilicsg/homepage",
-    "icon": "📝",
-    "highlights": ["零构建依赖", "hash 路由", "站内发布"]
+    "highlights": [
+      "校园网工具",
+      "Android 原生",
+      "轻量无广告"
+    ]
   },
   {
     "id": "imgbed",
@@ -37,7 +36,11 @@
     "url": "https://github.com/MarSeventh/CloudFlare-ImgBed",
     "repo": "https://github.com/MarSeventh/CloudFlare-ImgBed",
     "icon": "🖼️",
-    "highlights": ["自托管", "Cloudflare", "多存储后端"]
+    "highlights": [
+      "自托管",
+      "Cloudflare",
+      "多存储后端"
+    ]
   },
   {
     "id": "openlist",
@@ -47,7 +50,11 @@
     "url": "https://github.com/OpenListTeam/OpenList",
     "repo": "https://github.com/OpenListTeam/OpenList",
     "icon": "📂",
-    "highlights": ["多存储", "WebDAV", "Docker 部署"]
+    "highlights": [
+      "多存储",
+      "WebDAV",
+      "Docker 部署"
+    ]
   },
   {
     "id": "libretv",
@@ -57,7 +64,11 @@
     "url": "https://github.com/LibreSpark/LibreTV",
     "repo": "https://github.com/LibreSpark/LibreTV",
     "icon": "📺",
-    "highlights": ["影视聚合", "自托管", "响应式"]
+    "highlights": [
+      "影视聚合",
+      "自托管",
+      "响应式"
+    ]
   },
   {
     "id": "moontv",
@@ -67,7 +78,11 @@
     "url": "https://github.com/bilibilicsg",
     "repo": "",
     "icon": "🌙",
-    "highlights": ["多源切换", "收藏", "占位项目"]
+    "highlights": [
+      "多源切换",
+      "收藏",
+      "占位项目"
+    ]
   },
   {
     "id": "picbed",
@@ -77,6 +92,10 @@
     "url": "https://github.com/bilibilicsg",
     "repo": "",
     "icon": "🏞️",
-    "highlights": ["静态托管", "图床实验", "占位项目"]
+    "highlights": [
+      "静态托管",
+      "图床实验",
+      "占位项目"
+    ]
   }
 ]
