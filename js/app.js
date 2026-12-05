@@ -531,6 +531,7 @@
       renderMusic();
       updatePlayerUI();
       refreshNeteaseNote();
+      attemptAutoplay();
     }
   }
 
@@ -1108,12 +1109,21 @@
    * 渲染：音乐与播放器
    * ============================================================ */
 
-  function getPlaylist() {
-    if (isNeteaseEnabled()) return State.netease.list;
+  function localPlaylist() {
     var music = (Store.site && Store.site.music) || {};
     return (music.playlist || []).filter(function (track) {
       return track && String(track.src || '').trim();
     });
+  }
+
+  function getPlaylist() {
+    if (isNeteaseEnabled()) {
+      if (State.netease.list.length) return State.netease.list;
+      // 网易云接口失败时退回本地歌单，至少还能播；加载中则先留空避免闪一下本地歌曲
+      if (State.netease.error) return localPlaylist();
+      return [];
+    }
+    return localPlaylist();
   }
 
   function setCover(el, track) {
